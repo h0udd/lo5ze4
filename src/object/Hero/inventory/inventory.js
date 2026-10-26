@@ -30,7 +30,8 @@ export class Inventory extends GameOpject{
       this.setLifeFrame(this.lifeFrame + data.amount);
     });
      events.on("HERO_PICKS_UP_ITEM",this , data =>{
-      this.nextId +=1;  
+     console.log("pickup data:", data);
+        this.nextId +=1;  
       this.items.push({ 
       id : this.nextId,
       image : data.image
@@ -53,10 +54,10 @@ renderInventory(){
 
 this.items.forEach((item, index)=> {
   const sprite =new Sprite({
-        resource : item.images,
+        resource : item.image,
         frameSize: new Vector2(64, 19),
          hFrames: 1,
-         vFrames: 9,
+         vFrames: 8,
          frame: 0,
         position: new Vector2 (70+index *20 ,2 ),
         });
