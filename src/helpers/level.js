@@ -6,8 +6,9 @@ import { Rod } from '../object/Hero/rod/rod.js';
 import { Flower } from '../object/Hero/flower.js';
 import { Vector2 } from "../vector2";
 import levelData from "../myLevels.json";
-import { Monster } from '../object/Hero/monster.js';
 import { Portal } from "../Portal.js";
+import { Zombie } from '../object/Hero/rod/zombie.js';
+import { Bird } from '../object/Hero/rod/bird.js';
 
 let currentLevelName = "ground";
 let currentLevelObject = null;
@@ -18,7 +19,8 @@ export let currentUseCamera = true;
 const objectFactories = {
     rod: (x, y) => new Rod(x, y),
     flower: (x,y) => new Flower(x,y),
-    monster: (x,y) => new Monster(x,y),
+    monster: (x,y) => new Zombie(x,y),
+    bird: (x,y) => new Bird(x,y),
     portal: (x,y, tiles, destination) => new Portal(x, y, tiles, destination),
 };
 

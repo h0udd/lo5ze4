@@ -42,10 +42,10 @@ export class Input {
              this.zeroAction();
            }
            if (e.code === "Equal" || e.code === "NumpadAdd") {
-            events.emit("CHANGE_LIFE", { amount: 1 });
+            events.emit("CHANGE_LIFE", { amount: -1 });
             }
            if (e.code === "Minus" || e.code === "NumpadSubtract") {
-            events.emit("CHANGE_LIFE", { amount: -1 });
+            events.emit("CHANGE_LIFE", { amount: 1 });
              }
 
         });

@@ -14,6 +14,7 @@ constructor(x,y){
     this.img = resources.images.rod;
     const sprite = new Sprite({
         resource: this.img,
+        frameSize:new Vector2(16,16),
         position: new Vector2(0 ,-5) 
     })
 

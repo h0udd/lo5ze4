@@ -1,50 +1,36 @@
 import { moveTowards } from "../../helpers/moveTowrds";
-import { Vector2 } from "../../vector2";
 import { GameOpject } from "./gameObject";
 import { Sprite } from '../../spritet.js';
 import { resources } from '../../resource.js';
-import { FramIndexPattern } from '../../frameIndexPatren.js';
-import { STAND_DOWN, STAND_LEFT, STAND_RIGHT, STAND_UP, WALK_DOWN, WALK_LEFT, WALK_RIGHT, WALK_UP } from '../Hero/heroAnmation.js';
-import { UP, DOWN, LEFT, RIGHT } from '../../Input.js';
-import { walls, isSpaceFree } from '../../helpers/grid.js';
-import { Animations } from '../../animation.js';
+import { DOWN } from '../../Input.js';
 import { events } from "../../Event.js";
+import { Vector2 } from "../../vector2.js";
 
 export class Monster extends GameOpject {
-  constructor(x, y) {
+  constructor(x, y, config) {
     super({ position: new Vector2(x, y) });
 
-    const shadow = new Sprite({
+    this.addChild(new Sprite({
       resource: resources.images.shadow,
       frameSize: new Vector2(32, 32),
-      position: new Vector2(-8, -19),
-    });
-    this.addChild(shadow);
+      position: config.shadowOffset ?? new Vector2(-8, -19),
+    }));
 
     this.body = new Sprite({
-      resource: resources.images.monster,      
-      frameSize: new Vector2(32, 32),
-      hFrames: 3,
-      vFrames: 8,
-      frame: 1,
-      position: new Vector2(-8, -20),
-      animations: new Animations({
-        walkDown: new FramIndexPattern(WALK_DOWN),
-        walkUp: new FramIndexPattern(WALK_UP),
-        walkLeft: new FramIndexPattern(WALK_LEFT),
-        walkRight: new FramIndexPattern(WALK_RIGHT),
-        standDown: new FramIndexPattern(STAND_DOWN),
-        standUp: new FramIndexPattern(STAND_UP),
-        standLeft: new FramIndexPattern(STAND_LEFT),
-        standRight: new FramIndexPattern(STAND_RIGHT),
-      }),
+      resource: config.image,
+      frameSize: config.frameSize ?? new Vector2(32, 32),
+      hFrames: config.hFrames,
+      vFrames: config.vFrames,
+      frame: config.frame ?? 0,
+      position: config.bodyOffset ?? new Vector2(-8, -20),
+      animations: config.animations,
     });
     this.addChild(this.body);
 
     this.facingDirection = DOWN;
     this.destinationPosition = this.position.duplicate();
-    this.speed = 0.3;            
-    this.chaseRange = 16 * 8;    
+    this.speed = config.speed ?? 0.3;
+    this.chaseRange = config.chaseRange ?? 16 * 8;
     this.heroPosition = null;
     this.hitCooldown = 0;
 
@@ -52,6 +38,8 @@ export class Monster extends GameOpject {
       this.heroPosition = pos;
     });
   }
+
+  chase() {}
 
   step(delta, root) {
     if (this.hitCooldown > 0) this.hitCooldown -= delta;
@@ -62,68 +50,24 @@ export class Monster extends GameOpject {
       this.position.x === this.destinationPosition.x &&
       this.position.y === this.destinationPosition.y;
 
-    if (hasArrived) {
-      this.tryChase();
-    }
+    if (hasArrived) this.chase();
     this.checkHitHero();
   }
 
-  tryChase() {
-    if (!this.heroPosition) return;
-
+  getHeroDistance() {
+    if (!this.heroPosition) return null;
     const dx = this.heroPosition.x - this.position.x;
     const dy = this.heroPosition.y - this.position.y;
-    const dist = Math.hypot(dx, dy);
-
-    if (dist > this.chaseRange || dist < 30) {
-      this.playStand();
-      return;
-    }
-
-    const gridSize = 16;
-    const stepX = { x: Math.sign(dx) * gridSize, y: 0 };
-    const stepY = { x: 0, y: Math.sign(dy) * gridSize };
-
-    const options = Math.abs(dx) > Math.abs(dy) ? [stepX, stepY] : [stepY, stepX];
-
-    for (const s of options) {
-      if (s.x === 0 && s.y === 0) continue;
-      const nextX = this.destinationPosition.x + s.x;
-      const nextY = this.destinationPosition.y + s.y;
-
-      if (isSpaceFree(walls, nextX, nextY)) {
-        this.destinationPosition.x = nextX;
-        this.destinationPosition.y = nextY;
-        this.playWalk(s);
-        return;
-      }
-    }
-    this.playStand(); 
-  }
-
-  playWalk(s) {
-    if (s.x > 0) { this.facingDirection = RIGHT; this.body.animations.play("walkRight"); }
-    if (s.x < 0) { this.facingDirection = LEFT;  this.body.animations.play("walkLeft"); }
-    if (s.y > 0) { this.facingDirection = DOWN;  this.body.animations.play("walkDown"); }
-    if (s.y < 0) { this.facingDirection = UP;    this.body.animations.play("walkUp"); }
-  }
-
-  playStand() {
-    if (this.facingDirection === LEFT)  this.body.animations.play("standLeft");
-    if (this.facingDirection === RIGHT) this.body.animations.play("standRight");
-    if (this.facingDirection === UP)    this.body.animations.play("standUp");
-    if (this.facingDirection === DOWN)  this.body.animations.play("standDown");
+    return { dx, dy, dist: Math.hypot(dx, dy) };
   }
 
   checkHitHero() {
-    if (!this.heroPosition || this.hitCooldown > 0) return;
-    const d = Math.hypot(
-      this.heroPosition.x - this.position.x,
-      this.heroPosition.y - this.position.y
-    );
-    if (d < 10) {
+    const info = this.getHeroDistance();
+    if (!info || this.hitCooldown > 0) return;
+
+    if (info.dist < 10) {
       events.emit("MONSTER_HITS_HERO", this);
-      this.hitCooldown = 1000; 
+      this.hitCooldown = 1000;
     }
   }
 }

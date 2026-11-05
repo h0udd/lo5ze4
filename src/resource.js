@@ -11,6 +11,7 @@ class Resources {
           heart: "/sprites/heart.png",
           flower:"/sprites/flower.png",
           life : "/sprites/life.png",
+          bird:"/sprites/corrupted_marsh_bird.png",
           underground_1:"/sprites/underground_1.png",
           underground_2:"/sprites/underground_2.png"
         };

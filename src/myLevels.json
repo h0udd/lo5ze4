@@ -59,7 +59,9 @@
    "objects": [
         {"name":"monster" , "position":"208,288"},
         {"name":"portal" , "position":"496,384",
-	       	"tiles": ["496,384","496,400","496,416","496,432","496,448"], "destination": "underground_2"}
+	       	"tiles": ["496,384","496,400","496,416","496,432","496,448"], "destination": "underground_2"},
+        {"name":"bird" , "position":"144,416"}
+
     ]
   },
 
