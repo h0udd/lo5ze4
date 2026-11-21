@@ -8,6 +8,7 @@ export const DOWN = "DOWN";
 export class Input {
     constructor() {
         this.heldDirections = [];
+        this.attackPressedAt = -Infinity;
         this.spaceAction =() => {console.log("space!")};
         this.zeroAction = () => { console.log("zero!") };
 
@@ -47,6 +48,9 @@ export class Input {
            if (e.code === "Minus" || e.code === "NumpadSubtract") {
             events.emit("CHANGE_LIFE", { amount: 1 });
              }
+            if (e.code === "KeyX" && !e.repeat) {
+             this.attackPressedAt = performance.now();
+          }
 
         });
 
@@ -85,4 +89,11 @@ export class Input {
         }
         this.heldDirections.splice(index, 1);
     }
+
+    consumeAttack() {
+      const ok = performance.now() - this.attackPressedAt < 250;
+      this.attackPressedAt = -Infinity;
+       return ok;
+}
+
 }

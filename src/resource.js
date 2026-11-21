@@ -5,6 +5,7 @@ class Resources {
           sky: "/sprites/sky.png",
           ground_1:"/sprites/ground_1.png",
           hero:"/sprites/hero-sheet1.png",
+          heroAttack: "/sprites/hero_with_sword1.png",
           monster :"/sprites/slime-zombie.png",
           shadow: "/sprites/shadow.png",
           rod:"/sprites/rod.png",

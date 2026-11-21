@@ -23,6 +23,21 @@ const makeStandingFrames = (rootFrame = 0) => {
     }
 }
 
+const makeAttackFrames = (rootFrame = 0) => ({
+  duration: 560,
+  frames: [
+    { time: 0,   frame: rootFrame },      
+    { time: 140, frame: rootFrame + 1 },  
+    { time: 230, frame: rootFrame + 2 },  
+    { time: 320, frame: rootFrame + 3 },  
+  ],
+});
+
+export const ATTACK_RIGHT = makeAttackFrames(0);
+export const ATTACK_LEFT  = makeAttackFrames(4);
+export const ATTACK_DOWN  = makeAttackFrames(8);
+export const ATTACK_UP    = makeAttackFrames(12);
+
 
 export const STAND_DOWN = makeStandingFrames(1);
 export const STAND_RIGHT = makeStandingFrames(4);

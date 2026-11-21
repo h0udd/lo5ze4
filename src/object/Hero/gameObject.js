@@ -6,6 +6,7 @@ export class GameOpject {
         this.children = [];
         this.parent = null;
         this.hasReadyBeenCalled = false;
+        this.visible = true;
     }
 
     stepEntry(delta,root){
@@ -25,6 +26,7 @@ export class GameOpject {
     }
 
 draw(ctx,x,y){
+  if (!this.visible) return;  
   const drawposX = x + this.position.x ;
   const drawposY = y + this.position.y ; 
   
