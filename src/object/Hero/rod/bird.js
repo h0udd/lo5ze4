@@ -33,7 +33,7 @@ export class Bird extends Monster {
       frame: 0,
       speed: 0.6,
       chaseRange: 16 * 12,
-      bodyOffset: new Vector2(-8, -34),   
+      bodyOffset: new Vector2(-8, -54),   
       shadowOffset: new Vector2(-8, -19),
       animations: new Animations({
         flyLeft: new FramIndexPattern(FLY_LEFT),

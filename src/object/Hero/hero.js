@@ -19,6 +19,15 @@ const ATTACKS = {
   [UP]:    { key: "attackUp",    stand: "standUp"    },
 };
 
+const FACING = {
+  [RIGHT]: { x: 1,  y: 0 },
+  [LEFT]:  { x: -1, y: 0 },
+  [DOWN]:  { x: 0,  y: 1 },
+  [UP]:    { x: 0,  y: -1 },
+};
+const HIT_START = 230;        
+const DEBUG_HITBOX = true;    
+
 export class Hero extends GameOpject {
   constructor(x, y) {
     super({
@@ -31,6 +40,7 @@ export class Hero extends GameOpject {
       position: new Vector2(-8, -19),
     });
     this.addChild(shadow);
+    
 
     this.body = new Sprite({
       resource: resources.images.hero,
@@ -69,6 +79,8 @@ export class Hero extends GameOpject {
     this.attackBody.visible = false;
     this.addChild(this.attackBody);
     this.attackTime = 0;
+    this.attackHitSent = false;
+    this.lastHitBox = null;
 
     this.facingDirection = DOWN;
     this.destinationPosition = this.position.duplicate();
@@ -173,15 +185,38 @@ export class Hero extends GameOpject {
     this.attackTime = ATTACK_RIGHT.duration;
     this.body.visible = false;
     this.attackBody.visible = true;
+    this.attackHitSent = false;   
+    this.lastHitBox = null;
   }
 
   workOnAttack(delta) {
-    this.attackTime -= delta;
-    if (this.attackTime <= 0) {
-      this.attackTime = 0;
-      this.attackBody.visible = false;
-      this.body.visible = true;
-      this.body.animations.play(ATTACKS[this.facingDirection].stand);
-    }
+  this.attackTime -= delta;
+  const elapsed = ATTACK_RIGHT.duration - this.attackTime;   
+  if (!this.attackHitSent && elapsed >= HIT_START) {
+    this.attackHitSent = true;                    
+    this.lastHitBox = this.getAttackBox();
+    events.emit("HERO_ATTACK", this.lastHitBox);
+    console.log("HERO_ATTACK", this.lastHitBox);  
   }
+
+  if (this.attackTime <= 0) {
+    this.attackTime = 0;
+    this.lastHitBox = null;
+    this.attackBody.visible = false;
+    this.body.visible = true;
+    this.body.animations.play(ATTACKS[this.facingDirection].stand);
+  }
+}
+
+ getAttackBox() {
+  const d = FACING[this.facingDirection];
+  return {
+    x: this.position.x + d.x * 16 - 4,   
+    y: this.position.y + d.y * 16 - 4,
+    w: 24,
+    h: 24,
+    damage: 1,
+  };
+}
+
 }
