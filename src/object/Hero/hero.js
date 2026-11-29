@@ -27,7 +27,7 @@ const FACING = {
 };
 const HIT_START = 230;        
 const DEBUG_HITBOX = true;    
-
+const TURN_DELAY = 150; //can try(80-120)
 export class Hero extends GameOpject {
   constructor(x, y) {
     super({
@@ -81,7 +81,7 @@ export class Hero extends GameOpject {
     this.attackTime = 0;
     this.attackHitSent = false;
     this.lastHitBox = null;
-
+    this.turnTime = 0;
     this.facingDirection = DOWN;
     this.destinationPosition = this.position.duplicate();
     this.itemPickupTime = 0;
@@ -113,7 +113,7 @@ export class Hero extends GameOpject {
         this.startAttack();
         return;
       }
-      this.tryMove(root);
+      this.tryMove(root, _delta);
     }
     this.tryEmitPosition();
   }
@@ -127,33 +127,44 @@ export class Hero extends GameOpject {
     events.emit("HERO_POSITION", this.position);
   }
 
-  tryMove(root) {
-    const { input } = root;
+  playStand() {
+  const stand = ATTACKS[this.facingDirection].stand;
+  this.body.animations.play(stand);
+}
+ tryMove(root, delta) {
+  const { input } = root;
 
-    if (!input.direction) {
-      if (this.facingDirection === LEFT)  { this.body.animations.play("standLeft"); }
-      if (this.facingDirection === RIGHT) { this.body.animations.play("standRight"); }
-      if (this.facingDirection === UP)    { this.body.animations.play("standUp"); }
-      if (this.facingDirection === DOWN)  { this.body.animations.play("standDown"); }
-      return;
-    }
-
-    let nexX = this.destinationPosition.x;
-    let nexY = this.destinationPosition.y;
-    const gridSize = 16;
-
-    if (input.direction === DOWN)  { nexY += gridSize; this.body.animations.play("walkDown"); }
-    if (input.direction === UP)    { nexY -= gridSize; this.body.animations.play("walkUp"); }
-    if (input.direction === LEFT)  { nexX -= gridSize; this.body.animations.play("walkLeft"); }
-    if (input.direction === RIGHT) { nexX += gridSize; this.body.animations.play("walkRight"); }
-
-    this.facingDirection = input.direction ?? this.facingDirection;
-
-    if (isSpaceFree(walls, nexX, nexY)) {
-      this.destinationPosition.x = nexX;
-      this.destinationPosition.y = nexY;
-    }
+  if (!input.direction) {
+    this.turnTime = 0;
+    this.playStand();
+    return;
   }
+  if (input.direction !== this.facingDirection) {
+    this.facingDirection = input.direction;
+    this.turnTime = TURN_DELAY;
+    this.playStand();
+    return;
+  }
+  if (this.turnTime > 0) {
+    this.turnTime -= delta;
+    this.playStand();
+    return;
+  }
+
+  let nexX = this.destinationPosition.x;
+  let nexY = this.destinationPosition.y;
+  const gridSize = 16;
+
+  if (input.direction === DOWN)  { nexY += gridSize; this.body.animations.play("walkDown"); }
+  if (input.direction === UP)    { nexY -= gridSize; this.body.animations.play("walkUp"); }
+  if (input.direction === LEFT)  { nexX -= gridSize; this.body.animations.play("walkLeft"); }
+  if (input.direction === RIGHT) { nexX += gridSize; this.body.animations.play("walkRight"); }
+
+  if (isSpaceFree(walls, nexX, nexY)) {
+    this.destinationPosition.x = nexX;
+    this.destinationPosition.y = nexY;
+  }
+}
 
   onPickUpItem({ image, position }) {
     this.destinationPosition = position.duplicate();
